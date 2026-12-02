@@ -1,43 +1,40 @@
-// Definimos un "contrato" para nuestros datos.
-// Esto asegura que cualquier objeto que pase por el constructor tenga lo necesario.
 interface CardData {
   text: string;
-  image: string;
+  isOwner: boolean;
+  image?: string;
 }
 
 const messageList: CardData[] = [
   {
     text: "Hola, ¡tenemos que configurar nuestro chat lo antes posible!",
+    isOwner: false,
     image:
       "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_card__image.jpg",
   },
   {
+    text: "Aquí está la tarjeta de chat del usuario.",
+    isOwner: true,
+  },
+  {
     text: "¡Ahora podemos crear tantas tarjetas como necesitemos!",
+    isOwner: false,
     image:
       "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_card__image-lake.jpg",
   },
 ];
 
-class Card {
-  private text: string;
-  private image: string;
-  private element!: HTMLElement;
-  private selector: string; // Nueva propiedad para que la clase sea flexible
+abstract class Card {
+  protected element!: HTMLElement;
+  private selector: string;
 
-  // Aplicamos desestructuración en los parámetros.
-  // Extraemos 'text' e 'image' directamente del objeto de datos.
-  constructor({ text, image }: CardData, selector: string) {
-    this.text = text;
-    this.image = image;
-    this.selector = selector; // Guardamos el selector de la plantilla
+  constructor(selector: string) {
+    this.selector = selector;
   }
 
-  private getTemplate(): HTMLElement {
-    // Ahora el selector no es fijo (#card-template), sino dinámico (this.selector)
+  protected getTemplate(): HTMLElement {
     const cardTemplate = document.querySelector(
       this.selector,
     ) as HTMLTemplateElement;
-
     const cardElement = cardTemplate.content
       .querySelector(".card")!
       .cloneNode(true) as HTMLElement;
@@ -45,8 +42,38 @@ class Card {
     return cardElement;
   }
 
+  abstract generateCard(): HTMLElement;
+
+  // Usamos una función  flecha.
+  // Esto asegura que 'this' siempre apunte a la instancia de Card
+  // y no al elemento del DOM que recibió el clic.
+  protected handleMessageClick = (): void => {
+    const cardText = this.element.querySelector(".card__text") as HTMLElement;
+    cardText.classList.toggle("card__text_is-active");
+  };
+
+  // Método centralizado para instalar los detectores de eventos.
+  protected setEventListeners(): void {
+    const cardText = this.element.querySelector(".card__text") as HTMLElement;
+    cardText.addEventListener("click", this.handleMessageClick);
+  }
+}
+
+class DefaultCard extends Card {
+  private text: string;
+  private image: string;
+
+  constructor({ text, image }: CardData, selector: string) {
+    super(selector);
+    this.text = text;
+    this.image = image!;
+  }
+
   generateCard(): HTMLElement {
     this.element = this.getTemplate();
+
+    // Activamos los detectores de eventos inmediatamente después de obtener el elemento.
+    this.setEventListeners();
 
     const cardAvatar = this.element.querySelector(
       ".card__avatar",
@@ -62,12 +89,32 @@ class Card {
   }
 }
 
-// En lugar de crear tarjetas manualmente, recorremos nuestra lista de datos.
-messageList.forEach((item) => {
-  // Pasamos el objeto 'item' completo y el selector de la plantilla.
-  const card = new Card(item, "#card-template");
-  const cardElement = card.generateCard();
+class UserCard extends Card {
+  private text: string;
 
-  // Añadimos cada tarjeta generada al final del body.
+  constructor({ text }: CardData, selector: string) {
+    super(selector);
+    this.text = text;
+  }
+
+  generateCard(): HTMLElement {
+    this.element = this.getTemplate();
+    this.setEventListeners();
+
+    const cardParagraph = this.element.querySelector(
+      ".card__paragraph",
+    ) as HTMLElement;
+    cardParagraph.textContent = this.text;
+
+    return this.element;
+  }
+}
+
+messageList.forEach((item) => {
+  const card = item.isOwner
+    ? new UserCard(item, "#card-template-user")
+    : new DefaultCard(item, "#card-template-default");
+
+  const cardElement = card.generateCard();
   document.body.append(cardElement);
 });
