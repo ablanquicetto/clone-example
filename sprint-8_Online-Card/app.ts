@@ -5,7 +5,7 @@ interface CardData {
   image: string;
 }
 
-const items: CardData[]= [
+const items: CardData[] = [
   {
     image:
       "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/oop/moved_card_detail.jpg",
@@ -32,26 +32,26 @@ const items: CardData[]= [
   },
 ];
 
-class CardClass {
-  private title: string;
-  private description: string;
-  private price: string;
-  private image: string;
-  private element!: HTMLElement;
-  private selector: string;
+const defaultCardButton = document.querySelector(
+  ".filter__button_type_grid",
+) as HTMLButtonElement;
+const horizontalCardButton = document.querySelector(
+  ".filter__button_type_column",
+) as HTMLButtonElement;
 
-  constructor(
-    { title, description, price, image }: CardData,
-    selector: string,
-  ) {
-    this.title = title;
-    this.description = description;
-    this.price = price;
-    this.image = image;
+const popupElement = document.querySelector(".popup") as HTMLElement;
+const popupImage = document.querySelector(".popup__image") as HTMLImageElement;
+const popupCloseButton = document.querySelector(".popup__close") as HTMLButtonElement;
+
+abstract class Card {
+  protected element!: HTMLElement;
+  protected selector: string;
+
+  constructor(selector: string) {
     this.selector = selector;
   }
 
-  private getTemplate(): HTMLElement {
+  protected getTemplate(): HTMLElement {
     const cardTemplate = document.querySelector(
       this.selector,
     ) as HTMLTemplateElement;
@@ -63,9 +63,71 @@ class CardClass {
     return cardElement;
   }
 
+  abstract generateCard(): HTMLElement;
+
+  protected handleOpenPopup = (): void => {
+    const cardImage = this.element.querySelector(".card__image") as HTMLImageElement;
+    popupImage.src = cardImage.src;
+    popupElement.classList.add("popup_is-opened");
+  };
+
+  protected handleClosePopup = (): void => {
+    popupImage.src = "";
+    popupElement.classList.remove("popup_is-opened");
+  };
+
+  protected setEventListeners(): void {
+    this.element.addEventListener("click", this.handleOpenPopup);
+    popupCloseButton.addEventListener("click", this.handleClosePopup);
+  }
+}
+
+class DefaultCard extends Card {
+  private title: string;
+  private image: string;
+
+  constructor({ title, image }: CardData, selector: string) {
+    super(selector);
+    this.title = title;
+    this.image = image;
+  }
+
   generateCard(): HTMLElement {
     this.element = this.getTemplate();
+    this.setEventListeners();
+    const cardImage = this.element.querySelector(
+      ".card__image",
+    ) as HTMLImageElement;
+    const cardTitle = this.element.querySelector(".card__title") as HTMLElement;
 
+    cardImage.src = this.image;
+    cardImage.alt = this.title;
+    cardTitle.textContent = this.title;
+
+    return this.element;
+  }
+}
+
+class HorizontalCard extends Card {
+  private title: string;
+  private description: string;
+  private price: string;
+  private image: string;
+
+  constructor(
+    { title, description, price, image }: CardData,
+    selector: string,
+  ) {
+    super(selector);
+    this.title = title;
+    this.description = description;
+    this.price = price;
+    this.image = image;
+  }
+
+  generateCard(): HTMLElement {
+    this.element = this.getTemplate();
+    this.setEventListeners();
     const cardImage = this.element.querySelector(
       ".card__image",
     ) as HTMLImageElement;
@@ -85,12 +147,27 @@ class CardClass {
   }
 }
 
-items.forEach((item)=>{
-  const bioloidCard = new CardClass(item, "#horizontal-card");
-  const cardElement = bioloidCard.generateCard();
+const renderElements = (isGrid: boolean) => {
   const listContainer = document.querySelector(
     ".card-list__items",
   ) as HTMLElement;
-  listContainer.append(cardElement);
+  listContainer.innerHTML = "";
+
+  items.forEach((item) => {
+    const card = isGrid
+      ? new DefaultCard(item, "#default-card")
+      : new HorizontalCard(item, "#horizontal-card");
+
+    listContainer.append(card.generateCard());
+  });
+};
+
+defaultCardButton.addEventListener("click", () => {
+  renderElements(true);
 });
 
+horizontalCardButton.addEventListener("click", () => {
+  renderElements(false);
+});
+
+renderElements(false);
