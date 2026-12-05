@@ -1,13 +1,21 @@
+import { UserCard } from "./components/UserCard.js";
+import { DefaultCard } from "./components/DefaultCard.js";
+import { messageList } from "./utils/constants.js";
+import { Section } from "./components/Section.js";
 
-import { UserCard } from "./component/UserCard";
-import { DefaultCard } from "./component/DefaultCard";
-import { messageList } from "./utils/constants";
+const cardList = new Section(
+  {
+    data: messageList,
+    renderer: (item) => {
+      const card = item.isOwner 
+        ? new UserCard(item, "#card-template-user")
+        : new DefaultCard(item, "#card-template-default");
 
-messageList.forEach((item) => {
-  const card = item.isOwner
-    ? new UserCard(item, "#card-template-user")
-    : new DefaultCard(item, "#card-template-default");
+      const cardElement = card.generateCard();
+      cardList.setItem(cardElement);
+    }
+  }, 
+  ".card-list"
+);
 
-  const cardElement = card.generateCard();
-  document.body.append(cardElement);
-});
+cardList.renderItems();
