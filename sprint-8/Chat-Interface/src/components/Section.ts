@@ -5,7 +5,7 @@ export class Section {
   private renderer: RendererFunction;
   private container: HTMLElement;
 
-  constructor({ data, renderer }: { data: any[], renderer: RendererFunction }, containerSelector: string) {
+  constructor({ data, renderer }: { data: any[], renderer: RendererFunction}, containerSelector: string) {
     this.container = document.querySelector(containerSelector) as HTMLElement;
     this.renderedItems = data;
     this.renderer = renderer;
