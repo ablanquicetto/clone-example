@@ -8,6 +8,7 @@
   </head>
   <body>
     <section class="card-list"></section>
+    <section class="form-section"></section>
     <template id="card-template-default">
       <div class="card">
         <img src="" alt="Userpic" class="card__avatar" />
@@ -22,6 +23,19 @@
           <p class="card__paragraph"></p>
         </div>
       </div>
+    </template>
+    <template id="form-template">
+      <form class="form">
+        <input
+          class="form__input"
+          name="text"
+          type="text"
+          required
+          minlength="1"
+          placeholder="Ingresa tu mensaje"
+        />
+        <button class="form__submit">Enviar</button>
+      </form>
     </template>
     <script type="module" src="./index.js"></script>
   </body>

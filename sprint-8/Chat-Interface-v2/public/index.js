@@ -2,6 +2,7 @@ import { UserCard } from "./components/UserCard.js";
 import { DefaultCard } from "./components/DefaultCard.js";
 import { messageList } from "./utils/constants.js";
 import { Section } from "./components/Section.js";
+import { SubmitForm } from "./components/SubmitForm.js";
 const cardList = new Section({
     data: messageList,
     renderer: (item) => {
@@ -13,3 +14,10 @@ const cardList = new Section({
     }
 }, ".card-list");
 cardList.renderItems();
+const form = new SubmitForm({ selector: "#form-template" });
+const formRenderer = new Section({
+    data: [],
+    renderer: () => { },
+}, ".form-section");
+const formElement = form.generateForm();
+formRenderer.setItem(formElement);
