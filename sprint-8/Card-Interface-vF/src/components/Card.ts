@@ -26,7 +26,7 @@ export abstract class Card {
 
   abstract generateCard(): HTMLElement;
 
-  protected handleOpenPopup = (): void => {
+  protected handleOpenPopup =(): void=> {
     const cardImage = this.element.querySelector(
       ".card__image",
     ) as HTMLImageElement;
